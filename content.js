@@ -11,6 +11,26 @@ let pollTimerId = null;
 let isTracking = false;
 let observer = null;
 let lastSeenCount = null;
+let tornDown = false;
+
+function isContextValid() {
+  try {
+    return Boolean(chrome.runtime?.id);
+  } catch {
+    return false;
+  }
+}
+
+function teardown() {
+  if (tornDown) return;
+  tornDown = true;
+  isTracking = false;
+  stopPolling();
+  if (observer) {
+    observer.disconnect();
+    observer = null;
+  }
+}
 
 function readViewerCount() {
   const span = document.querySelector(".iranhls-live-user-count span");
@@ -29,18 +49,38 @@ function readViewerCount() {
 }
 
 function saveRecord(count) {
+  if (!isContextValid()) {
+    teardown();
+    return;
+  }
+
   const entry = { t: new Date().toISOString(), count };
 
-  chrome.storage.local.get([STORAGE_KEYS.records], (result) => {
-    const records = Array.isArray(result[STORAGE_KEYS.records])
-      ? result[STORAGE_KEYS.records]
-      : [];
-    records.push(entry);
-    chrome.storage.local.set({
-      [STORAGE_KEYS.records]: records,
-      [STORAGE_KEYS.lastCount]: count,
+  try {
+    chrome.storage.local.get([STORAGE_KEYS.records], (result) => {
+      if (!isContextValid()) {
+        teardown();
+        return;
+      }
+      if (chrome.runtime.lastError) return;
+
+      const records = Array.isArray(result[STORAGE_KEYS.records])
+        ? result[STORAGE_KEYS.records]
+        : [];
+      records.push(entry);
+
+      try {
+        chrome.storage.local.set({
+          [STORAGE_KEYS.records]: records,
+          [STORAGE_KEYS.lastCount]: count,
+        });
+      } catch {
+        teardown();
+      }
     });
-  });
+  } catch {
+    teardown();
+  }
 }
 
 /**
@@ -49,7 +89,11 @@ function saveRecord(count) {
  * force=false → فقط اگر عدد نسبت به آخرین مقدار دیده‌شده عوض شده باشد
  */
 function tick({ force = false } = {}) {
-  if (!isTracking) return;
+  if (tornDown || !isTracking) return;
+  if (!isContextValid()) {
+    teardown();
+    return;
+  }
 
   const count = readViewerCount();
   if (count === null) return;
@@ -61,7 +105,7 @@ function tick({ force = false } = {}) {
 }
 
 function startPolling() {
-  if (pollTimerId !== null) return;
+  if (pollTimerId !== null || tornDown) return;
   tick({ force: true });
   pollTimerId = setInterval(() => tick({ force: true }), POLL_INTERVAL_MS);
 }
@@ -73,6 +117,7 @@ function stopPolling() {
 }
 
 function applyTrackingState(enabled) {
+  if (tornDown) return;
   isTracking = Boolean(enabled);
   if (isTracking) {
     lastSeenCount = null;
@@ -83,15 +128,14 @@ function applyTrackingState(enabled) {
 }
 
 function ensureObserver() {
-  if (observer) return;
+  if (observer || tornDown) return;
 
-  // فقط وقتی عدد عوض شود ثبت می‌کند؛ روی هر mutation صفحه storage نمی‌نویسد
   observer = new MutationObserver(() => {
     tick({ force: false });
   });
 
   const startObserving = () => {
-    if (!document.body) return;
+    if (!document.body || tornDown || !observer) return;
     observer.observe(document.body, {
       childList: true,
       subtree: true,
@@ -106,15 +150,28 @@ function ensureObserver() {
   }
 }
 
-chrome.storage.local.get([STORAGE_KEYS.isTracking], (result) => {
-  applyTrackingState(result[STORAGE_KEYS.isTracking] === true);
-});
+try {
+  chrome.storage.local.get([STORAGE_KEYS.isTracking], (result) => {
+    if (!isContextValid()) {
+      teardown();
+      return;
+    }
+    if (chrome.runtime.lastError) return;
+    applyTrackingState(result[STORAGE_KEYS.isTracking] === true);
+  });
 
-chrome.storage.onChanged.addListener((changes, area) => {
-  if (area !== "local") return;
-  if (Object.prototype.hasOwnProperty.call(changes, STORAGE_KEYS.isTracking)) {
-    applyTrackingState(changes[STORAGE_KEYS.isTracking].newValue === true);
-  }
-});
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (tornDown || !isContextValid()) {
+      teardown();
+      return;
+    }
+    if (area !== "local") return;
+    if (Object.prototype.hasOwnProperty.call(changes, STORAGE_KEYS.isTracking)) {
+      applyTrackingState(changes[STORAGE_KEYS.isTracking].newValue === true);
+    }
+  });
+} catch {
+  teardown();
+}
 
 ensureObserver();
