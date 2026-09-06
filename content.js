@@ -1,5 +1,5 @@
-/** فاصله بین هر خواندن (میلی‌ثانیه) — قابل تنظیم بین ۱۵ تا ۳۰ ثانیه */
-const POLL_INTERVAL_MS = 20000;
+/** فاصله بین هر خواندن دوره‌ای (میلی‌ثانیه) */
+const POLL_INTERVAL_MS = 5000;
 
 const STORAGE_KEYS = {
   records: "viewerRecords",
@@ -10,7 +10,7 @@ const STORAGE_KEYS = {
 let pollTimerId = null;
 let isTracking = false;
 let observer = null;
-let elementWasPresent = false;
+let lastSeenCount = null;
 
 function readViewerCount() {
   const span = document.querySelector(".iranhls-live-user-count span");
@@ -28,16 +28,7 @@ function readViewerCount() {
   return null;
 }
 
-function hasViewerElement() {
-  return Boolean(document.querySelector(".iranhls-live-user-count"));
-}
-
-function tick() {
-  if (!isTracking) return;
-
-  const count = readViewerCount();
-  if (count === null) return;
-
+function saveRecord(count) {
   const entry = { t: new Date().toISOString(), count };
 
   chrome.storage.local.get([STORAGE_KEYS.records], (result) => {
@@ -52,10 +43,27 @@ function tick() {
   });
 }
 
+/**
+ * @param {{ force?: boolean }} [options]
+ * force=true → همیشه ثبت کن (تیک دوره‌ای)
+ * force=false → فقط اگر عدد نسبت به آخرین مقدار دیده‌شده عوض شده باشد
+ */
+function tick({ force = false } = {}) {
+  if (!isTracking) return;
+
+  const count = readViewerCount();
+  if (count === null) return;
+
+  if (!force && count === lastSeenCount) return;
+
+  lastSeenCount = count;
+  saveRecord(count);
+}
+
 function startPolling() {
   if (pollTimerId !== null) return;
-  tick();
-  pollTimerId = setInterval(tick, POLL_INTERVAL_MS);
+  tick({ force: true });
+  pollTimerId = setInterval(() => tick({ force: true }), POLL_INTERVAL_MS);
 }
 
 function stopPolling() {
@@ -67,7 +75,7 @@ function stopPolling() {
 function applyTrackingState(enabled) {
   isTracking = Boolean(enabled);
   if (isTracking) {
-    elementWasPresent = hasViewerElement();
+    lastSeenCount = null;
     startPolling();
   } else {
     stopPolling();
@@ -77,18 +85,18 @@ function applyTrackingState(enabled) {
 function ensureObserver() {
   if (observer) return;
 
+  // فقط وقتی عدد عوض شود ثبت می‌کند؛ روی هر mutation صفحه storage نمی‌نویسد
   observer = new MutationObserver(() => {
-    const present = hasViewerElement();
-    if (present && !elementWasPresent && isTracking) {
-      tick();
-    }
-    elementWasPresent = present;
+    tick({ force: false });
   });
 
   const startObserving = () => {
     if (!document.body) return;
-    elementWasPresent = hasViewerElement();
-    observer.observe(document.body, { childList: true, subtree: true });
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
   };
 
   if (document.body) {
