@@ -5,18 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>IranHLS Viewer Tracker</title>
     <style>
+      @font-face {
+        font-family: "Vazirmatn";
+        src: url("fonts/Vazirmatn-Variable.woff2") format("woff2-variations");
+        font-weight: 100 900;
+        font-style: normal;
+        font-display: swap;
+      }
+
       :root {
-        --bg: #f4f6f8;
+        --navy: #2d2c74;
+        --red: #ed1c24;
+        --bg: #f6f7fb;
+        --line: #e4e6f0;
+        --muted: #6b6a8a;
         --card: #ffffff;
-        --text: #1a2332;
-        --muted: #5a6a7a;
-        --accent: #0d6e6e;
-        --accent-hover: #0a5555;
-        --danger: #b33a3a;
-        --danger-hover: #8f2e2e;
-        --border: #d8dee6;
-        --ok: #1f7a4d;
-        --off: #8a6a2a;
+        --text: #2d2c74;
       }
 
       * {
@@ -26,11 +30,11 @@
       body {
         margin: 0;
         min-width: 280px;
-        font-family: Tahoma, "Segoe UI", sans-serif;
+        font-family: "Vazirmatn", Tahoma, sans-serif;
         background: var(--bg);
         color: var(--text);
         font-size: 13px;
-        line-height: 1.5;
+        line-height: 1.6;
       }
 
       main {
@@ -44,6 +48,7 @@
         margin: 0;
         font-size: 15px;
         font-weight: 700;
+        color: var(--navy);
       }
 
       .status {
@@ -53,12 +58,13 @@
         gap: 8px;
         padding: 10px 12px;
         background: var(--card);
-        border: 1px solid var(--border);
+        border: 1px solid var(--line);
         border-radius: 8px;
       }
 
       .status-label {
         font-weight: 600;
+        color: var(--navy);
       }
 
       .badge {
@@ -69,13 +75,13 @@
       }
 
       .badge.on {
-        background: #e6f5ec;
-        color: var(--ok);
+        background: color-mix(in srgb, var(--navy) 12%, white);
+        color: var(--navy);
       }
 
       .badge.off {
-        background: #f8f0dc;
-        color: var(--off);
+        background: color-mix(in srgb, var(--muted) 14%, white);
+        color: var(--muted);
       }
 
       .stats {
@@ -86,7 +92,7 @@
 
       .stat {
         background: var(--card);
-        border: 1px solid var(--border);
+        border: 1px solid var(--line);
         border-radius: 8px;
         padding: 10px;
       }
@@ -101,6 +107,7 @@
       .stat strong {
         font-size: 18px;
         font-weight: 700;
+        color: var(--navy);
       }
 
       .actions {
@@ -126,33 +133,33 @@
       }
 
       .btn-primary {
-        background: var(--accent);
+        background: var(--navy);
         color: #fff;
       }
 
       .btn-primary:hover:not(:disabled) {
-        background: var(--accent-hover);
+        background: color-mix(in srgb, var(--navy) 88%, black);
       }
 
       .btn-secondary {
         background: var(--card);
-        color: var(--text);
-        border: 1px solid var(--border);
+        color: var(--navy);
+        border: 1px solid var(--line);
       }
 
       .btn-secondary:hover:not(:disabled) {
-        background: #eef2f6;
+        background: color-mix(in srgb, var(--line) 55%, white);
       }
 
       .btn-danger {
         background: transparent;
-        color: var(--danger);
-        border: 1px solid #e4bcbc;
+        color: var(--red);
+        border: 1px solid color-mix(in srgb, var(--red) 35%, white);
       }
 
       .btn-danger:hover:not(:disabled) {
-        background: #fceeee;
-        border-color: var(--danger);
+        background: color-mix(in srgb, var(--red) 8%, white);
+        border-color: var(--red);
       }
 
       .hint {
