@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "IranHLS Viewer Tracker",
-  "description": "ثبت خودکار تعداد بازدیدکننده لایو سایت iranhls.ir و خروجی CSV",
-  "version": "1.0.0",
+  "description": "ثبت خودکار تعداد بازدیدکننده لایو سایت iranhls.com / iranhls.ir و خروجی CSV",
+  "version": "1.0.1",
   "permissions": ["storage"],
   "action": {
     "default_popup": "popup.html",
@@ -10,7 +10,12 @@
   },
   "content_scripts": [
     {
-      "matches": ["*://*.iranhls.ir/*", "*://iranhls.ir/*"],
+      "matches": [
+        "*://*.iranhls.com/*",
+        "*://iranhls.com/*",
+        "*://*.iranhls.ir/*",
+        "*://iranhls.ir/*"
+      ],
       "js": ["content.js"],
       "run_at": "document_idle"
     }
