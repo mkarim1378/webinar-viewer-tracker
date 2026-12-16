@@ -29,7 +29,7 @@
 
       body {
         margin: 0;
-        min-width: 280px;
+        width: 340px;
         font-family: "Vazirmatn", Tahoma, sans-serif;
         background: var(--bg);
         color: var(--text);
@@ -167,6 +167,139 @@
         color: var(--muted);
         font-size: 11px;
       }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .field label {
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .field input {
+        width: 100%;
+        padding: 8px 10px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--card);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 12px;
+        outline: none;
+      }
+
+      .field input:focus {
+        border-color: var(--navy);
+      }
+
+      .history {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding-top: 8px;
+        border-top: 1px solid var(--line);
+      }
+
+      .history-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .history-header h2 {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--navy);
+      }
+
+      .history-count {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted);
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 1px 8px;
+      }
+
+      .history-empty {
+        margin: 0;
+        padding: 10px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 12px;
+        background: var(--card);
+        border: 1px dashed var(--line);
+        border-radius: 8px;
+      }
+
+      .history-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        max-height: 220px;
+        overflow-y: auto;
+        padding-left: 2px;
+      }
+
+      .history-item {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .history-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--navy);
+        word-break: break-word;
+      }
+
+      .history-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 10px;
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .history-actions {
+        display: flex;
+        gap: 6px;
+        margin-top: 2px;
+      }
+
+      .btn-sm {
+        padding: 6px 10px;
+        font-size: 12px;
+        border-radius: 6px;
+      }
+
+      .btn-sm.btn-danger {
+        width: auto;
+        flex: 0 0 auto;
+        padding: 6px 10px;
+      }
+
+      .status-note {
+        margin: 0;
+        font-size: 11px;
+        color: var(--red);
+        display: none;
+      }
+
+      .status-note.visible {
+        display: block;
+      }
     </style>
   </head>
   <body>
@@ -189,11 +322,31 @@
         </div>
       </div>
 
+      <div class="field">
+        <label for="webinarTitleInput">نام وبینار برای ذخیره در تاریخچه (اختیاری)</label>
+        <input
+          id="webinarTitleInput"
+          type="text"
+          maxlength="120"
+          placeholder="مثلاً: وبینار آموزش فروش"
+        />
+      </div>
+
       <div class="actions">
         <button id="toggleBtn" class="btn-primary" type="button">شروع ثبت</button>
         <button id="exportBtn" class="btn-secondary" type="button">خروجی CSV</button>
-        <button id="clearBtn" class="btn-danger" type="button">پاک کردن داده‌ها</button>
+        <button id="clearBtn" class="btn-danger" type="button">پاک کردن داده‌های فعلی</button>
       </div>
+
+      <p id="statusNote" class="status-note" role="alert"></p>
+
+      <section class="history" aria-label="وبینارهای خروجی‌گرفته‌شده">
+        <div class="history-header">
+          <h2>وبینارهای خروجی‌گرفته‌شده</h2>
+          <span id="historyCount" class="history-count">0</span>
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </section>
 
       <p class="hint">فقط روی صفحات iranhls.com / iranhls.ir کار می‌کند. صفحه وبینار را باز بگذارید.</p>
     </main>

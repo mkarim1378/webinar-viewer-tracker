@@ -5,6 +5,7 @@ const STORAGE_KEYS = {
   records: "viewerRecords",
   isTracking: "isTracking",
   lastCount: "lastCount",
+  sessionMeta: "sessionMeta",
 };
 
 let pollTimerId = null;
@@ -70,9 +71,14 @@ function saveRecord(count) {
       records.push(entry);
 
       try {
+        const title = (document.title || "").trim();
         chrome.storage.local.set({
           [STORAGE_KEYS.records]: records,
           [STORAGE_KEYS.lastCount]: count,
+          [STORAGE_KEYS.sessionMeta]: {
+            title,
+            url: location.href,
+          },
         });
       } catch {
         teardown();
